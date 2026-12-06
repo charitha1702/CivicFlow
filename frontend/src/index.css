@@ -1,0 +1,131 @@
+
+@import "tailwindcss";
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  background-color: #FAFCFD;
+  color: #202C39;
+}
+
+/* How It Works Section */
+
+.workflow-section {
+  padding: 110px 8%;
+  background: #EAF1F4;
+}
+
+.workflow-heading {
+  max-width: 650px;
+  margin-bottom: 60px;
+}
+
+.workflow-heading h2 {
+  color: #202C39;
+  font-size: 48px;
+  line-height: 1.15;
+  letter-spacing: -2px;
+  margin: 20px 0;
+}
+
+.workflow-heading h2 span {
+  color: #52677D;
+}
+
+.workflow-heading > p {
+  max-width: 450px;
+  color: #687988;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.workflow-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+}
+
+.workflow-card {
+  position: relative;
+  background: #FAFCFD;
+  border: 1px solid #DFE8EC;
+  border-radius: 6px;
+  padding: 30px 23px;
+  min-height: 285px;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.workflow-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 30px rgba(32, 44, 57, 0.07);
+}
+
+.workflow-number {
+  position: absolute;
+  top: 25px;
+  right: 23px;
+  color: #A9BEC8;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.workflow-icon {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  background: #EAF1F4;
+  color: #52677D;
+  border-radius: 5px;
+  margin-bottom: 28px;
+}
+
+.workflow-role {
+  color: #52677D;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.workflow-card h3 {
+  color: #202C39;
+  font-size: 17px;
+  margin: 12px 0;
+}
+
+.workflow-card p {
+  color: #687988;
+  font-size: 12px;
+  line-height: 1.9;
+  margin: 0;
+}
+
+/* Workflow responsive layout */
+
+@media (max-width: 900px) {
+  .workflow-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 650px) {
+  .workflow-section {
+    padding: 75px 6%;
+  }
+
+  .workflow-heading h2 {
+    font-size: 38px;
+  }
+
+  .workflow-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .workflow-card {
+    min-height: 240px;
+  }
+}
