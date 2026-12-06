@@ -1,0 +1,220 @@
+# CivicFlow — Citizen Frontend
+
+The citizen-facing frontend of **CivicFlow**, a Public Infrastructure Asset & Issue Management System designed to help citizens report local infrastructure problems and track their resolution.
+
+## Overview
+
+The CivicFlow Citizen Portal provides an interface for citizens to:
+- Register and log in.
+- View their dashboard and report statistics.
+- Submit infrastructure-related complaints.
+- Pinpoint issue locations using an interactive map.
+- Upload supporting photographs.
+- Track submitted reports and their statuses.
+
+## Tech Stack
+
+| Technology | Purpose |
+|---|---|
+| React | Frontend UI development |
+| Vite | Development server and build tool |
+| JavaScript | Application logic |
+| CSS | Styling and responsive layouts |
+| React Router DOM | Client-side navigation |
+| Lucide React | Interface icons |
+| Leaflet | Interactive maps |
+| React Leaflet | React integration for Leaflet |
+| OpenStreetMap | Map tile provider |
+| localStorage | Temporary report storage |
+| sessionStorage | Temporary demo authentication |
+
+## Project Structure
+
+```text
+frontend/
+├── public/
+│   ├── favicon.svg
+│   └── icons.svg
+│
+├── src/
+│   ├── assets/
+│   │   └── hero.png
+│   │
+│   ├── components/
+│   │   └── CommunityMap.jsx
+│   │
+│   ├── pages/
+│   │   ├── Login.jsx
+│   │   ├── Register.jsx
+│   │   ├── CitizenDashboard.jsx
+│   │   ├── ReportIssue.jsx
+│   │   └── MyReports.jsx
+│   │
+│   ├── App.jsx
+│   ├── App.css
+│   ├── index.css
+│   └── main.jsx
+│
+├── index.html
+├── package.json
+├── package-lock.json
+└── vite.config.js
+```
+
+## Features Implemented
+
+### 1. Landing Page
+- Project introduction and navigation.
+- About, features and workflow sections.
+- Links to registration and login.
+
+### 2. Authentication Interface
+- Citizen registration and login pages.
+- Password visibility toggle.
+- Password requirement indicators.
+- Basic form validation.
+
+### 3. Citizen Dashboard
+- Overview of submitted reports.
+- Total, in-progress and resolved report statistics.
+- Recent report display.
+- Quick navigation to reporting and tracking features.
+- Community map section.
+
+### 4. Report an Issue
+Citizens can submit infrastructure complaints with:
+- Issue title.
+- Issue category.
+- Location description.
+- Detailed issue description.
+- Optional photograph selection.
+- Interactive map-based location selection.
+
+**Map integration:**
+- Built using Leaflet and React Leaflet.
+- Initially centred on Mysuru, Karnataka.
+- Citizens can click on the map to place a marker.
+- Selected latitude and longitude are captured with the report.
+
+### 5. My Reports
+- Displays submitted citizen reports.
+- Search by report information.
+- Filter reports by status.
+- Displays report category, location, date and reference ID.
+
+### 6. Community Map
+- Interactive OpenStreetMap-based map.
+- Mysuru as the initial map location.
+- Leaflet zoom controls.
+- Foundation for displaying reported infrastructure issues geographically.
+
+## Report Data Structure
+
+The current frontend uses the following report structure:
+
+```json
+{
+  "id": "CF...",
+  "title": "Streetlight not working",
+  "category": "Streetlights",
+  "location": "Vijayanagar, Mysuru",
+  "description": "Streetlight is not functioning",
+  "coordinates": {
+    "latitude": 12.2958,
+    "longitude": 76.6394
+  },
+  "status": "Pending",
+  "date": "06 Dec 2026",
+  "createdAt": "ISO timestamp"
+}
+```
+
+Supported issue categories:
+- Roads
+- Streetlights
+- Drainage
+- Water Supply
+- Waste Management
+- Public Spaces
+- Other
+
+Report statuses currently used:
+- Pending
+- In Progress
+- Resolved
+
+## Local Development Setup
+
+### Prerequisites
+- Node.js
+- npm
+- Git
+
+### Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/charitha1702/CivicFlow.git
+```
+
+Navigate to the frontend directory:
+
+```bash
+cd CivicFlow/frontend
+```
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Start the development server:
+
+```bash
+npm run dev
+```
+
+Open the local development URL:
+
+```text
+http://localhost:5173/
+```
+
+## Current Development Status
+
+The citizen-facing frontend has been implemented with working navigation, interactive forms, dashboard views, browser-based report storage and map-based coordinate selection.
+
+**Current implementation uses temporary browser storage and demo authentication.** It is not yet connected to the production backend.
+
+### Pending Backend Integration
+- Real citizen registration and authentication.
+- Secure session management.
+- Report submission through FastAPI APIs.
+- PostgreSQL-backed report storage.
+- Fetching reports belonging to authenticated citizens.
+- Community map markers using submitted report coordinates.
+- Secure photograph upload and retrieval.
+- Live report status updates.
+
+### Security Considerations
+The current frontend validations are intended for user experience only. Backend validation and authorization are required for actual security.
+
+The backend must independently enforce:
+- Authentication and role-based authorization.
+- Citizen report ownership.
+- Input and coordinate validation.
+- Secure password hashing.
+- Photograph content and size validation.
+- Safe handling of user-submitted content.
+
+## Developer
+
+**Frontend Development:** Citizen Portal, UI/UX, React components, routing, report forms, dashboard, report tracking and map integration.
+
+**Repository:** [CivicFlow — GitHub](https://github.com/charitha1702/CivicFlow)
+
+---
+
+*CivicFlow — Making neighbourhood infrastructure reporting more accessible, transparent and accountable.*
