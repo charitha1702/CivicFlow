@@ -208,6 +208,21 @@ The backend must independently enforce:
 - Secure password hashing.
 - Photograph content and size validation.
 - Safe handling of user-submitted content.
+- ###  Admin Dashboard & Complaint Management
+
+Responsible for developing the Admin Dashboard module of CivicFlow, which helps administrators manage and monitor citizen complaints efficiently.
+
+**Key Contributions:**
+- Designed and developed the Admin Dashboard using React and CSS.
+- Created a dashboard to monitor complaint statistics and statuses.
+- Added options to verify and reject submitted complaints.
+- Implemented an option to assign maintenance work.
+- Added a Maintenance Overview to track ongoing work.
+- Integrated the Admin Dashboard into the main application.
+
+**Purpose:** To make complaint management easier, improve monitoring, and help administrators coordinate maintenance activities effectively.
+
+**Current Status:** Frontend implementation completed with demo data. Backend integration is pending.
 
 ## Developer
 
