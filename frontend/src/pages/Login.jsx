@@ -10,9 +10,11 @@ import {
   EyeOff,
   ShieldCheck
 } from 'lucide-react'
+import { apiRequest } from '../services/api'
 import '../App.css'
 
 function Login() {
+  const [isLoading, setIsLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [message, setMessage] = useState('')
 
@@ -32,16 +34,56 @@ function Login() {
     setMessage('')
   }
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
 
-    // Temporary demo authentication
-    sessionStorage.setItem('civicflow_user', JSON.stringify({
-      email: formData.email,
-      role: 'citizen'
-    }))
+    setMessage('')
+    setIsLoading(true)
 
-    window.location.href = '/citizen-dashboard'
+    try {
+      const loginData = new URLSearchParams()
+      loginData.append('username', formData.email.trim())
+      loginData.append('password', formData.password)
+
+      const response = await apiRequest('/auth/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded'
+        },
+        body: loginData
+      })
+
+      if (!response.access_token || !response.user) {
+        throw new Error('Invalid response from server.')
+      }
+
+      sessionStorage.setItem(
+        'civicflow_token',
+        response.access_token
+      )
+
+      sessionStorage.setItem(
+        'civicflow_user',
+        JSON.stringify(response.user)
+      )
+
+      if (response.user.role === 'citizen') {
+        window.location.href = '/citizen-dashboard'
+      } else if (response.user.role === 'admin') {
+        window.location.href = '/admin'
+      } else if (response.user.role === 'worker') {
+        window.location.href = '/maintenance'
+      } else {
+        sessionStorage.removeItem('civicflow_token')
+        sessionStorage.removeItem('civicflow_user')
+        throw new Error('Unrecognized account role.')
+      }
+
+    } catch (error) {
+      setMessage(error.message || 'Login failed. Please try again.')
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   return (
@@ -114,13 +156,17 @@ function Login() {
             <span>Your account deserves secure access.</span>
           </div>
 
-          <button type="submit" className="auth-submit">
-            Sign in
-            <ArrowRight size={18} />
+          <button
+            type="submit"
+            className="auth-submit"
+            disabled={isLoading}
+          >
+            {isLoading ? 'Signing in...' : 'Sign in'}
+            {!isLoading && <ArrowRight size={18} />}
           </button>
 
           {message && (
-            <p className="auth-feedback" role="status">
+            <p className="auth-feedback" role="alert">
               {message}
             </p>
           )}

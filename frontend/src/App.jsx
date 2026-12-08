@@ -1,4 +1,5 @@
 
+import AdminDashboard from './pages/admin/AdminDashboard'
 import { MapPin, ArrowRight, Menu } from 'lucide-react'
 import './App.css'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
@@ -441,6 +442,7 @@ function App() {
         <Route path="/citizen-dashboard" element={<CitizenDashboard />} />
         <Route path="/report-issue" element={<ReportIssue />} />
         <Route path="/reports" element={<MyReports />} />
+        <Route path="/admin" element={<AdminDashboard />} />
       </Routes>
     </BrowserRouter>
   )

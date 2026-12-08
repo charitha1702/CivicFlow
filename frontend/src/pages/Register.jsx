@@ -11,24 +11,30 @@ import {
   EyeOff,
   ShieldCheck
 } from 'lucide-react'
+import { apiRequest } from '../services/api'
 import '../App.css'
 
 function Register() {
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
+  const [isLoading, setIsLoading] = useState(false)
+  const [message, setMessage] = useState('')
 
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     password: '',
-    confirmPassword: '',
-    role: 'citizen'
+    confirmPassword: ''
   })
 
   const passwordChecks = [
     {
       label: 'At least 12 characters',
       valid: formData.password.length >= 12
+    },
+    {
+      label: 'No more than 72 characters',
+      valid: formData.password.length <= 72
     },
     {
       label: 'One uppercase letter',
@@ -63,22 +69,61 @@ function Register() {
       ...previous,
       [name]: value
     }))
+
+    setMessage('')
   }
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
 
+    setMessage('')
+
     if (!allPasswordChecksPassed) {
-      alert('Please meet all password requirements.')
+      setMessage('Please meet all password requirements.')
       return
     }
 
     if (!passwordsMatch) {
-      alert('Passwords do not match.')
+      setMessage('Passwords do not match.')
       return
     }
 
-    alert('Frontend validation successful! Backend registration will be connected later.')
+    setIsLoading(true)
+
+    try {
+      const response = await apiRequest('/auth/register', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          full_name: formData.name.trim(),
+          email: formData.email.trim().toLowerCase(),
+          password: formData.password,
+          role: 'citizen'
+        })
+      })
+
+      if (!response.id) {
+        throw new Error('Registration response was incomplete.')
+      }
+
+      setMessage('Account created successfully! You can now sign in.')
+
+      setFormData({
+        name: '',
+        email: '',
+        password: '',
+        confirmPassword: ''
+      })
+
+    } catch (error) {
+      setMessage(
+        error.message || 'Registration failed. Please try again.'
+      )
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   return (
@@ -106,6 +151,7 @@ function Register() {
 
         <form className="auth-form" onSubmit={handleSubmit}>
           <label htmlFor="name">Full name</label>
+
           <div className="auth-input">
             <User size={18} />
             <input
@@ -115,13 +161,15 @@ function Register() {
               placeholder="Enter your full name"
               value={formData.name}
               onChange={handleChange}
-              maxLength={80}
+              minLength={2}
+              maxLength={100}
               autoComplete="name"
               required
             />
           </div>
 
           <label htmlFor="register-email">Email address</label>
+
           <div className="auth-input">
             <Mail size={18} />
             <input
@@ -131,12 +179,14 @@ function Register() {
               placeholder="you@example.com"
               value={formData.email}
               onChange={handleChange}
+              maxLength={150}
               autoComplete="email"
               required
             />
           </div>
 
           <label htmlFor="register-password">Password</label>
+
           <div className="auth-input">
             <Lock size={18} />
             <input
@@ -147,8 +197,10 @@ function Register() {
               value={formData.password}
               onChange={handleChange}
               autoComplete="new-password"
+              maxLength={72}
               required
             />
+
             <button
               type="button"
               className="password-toggle"
@@ -161,6 +213,7 @@ function Register() {
 
           <div className="password-requirements">
             <p>Password requirements</p>
+
             {passwordChecks.map((check) => (
               <div className="password-check" key={check.label}>
                 <span className={check.valid ? 'check-valid' : ''}>
@@ -172,6 +225,7 @@ function Register() {
           </div>
 
           <label htmlFor="confirm-password">Confirm password</label>
+
           <div className="auth-input">
             <Lock size={18} />
             <input
@@ -184,6 +238,7 @@ function Register() {
               autoComplete="new-password"
               required
             />
+
             <button
               type="button"
               className="password-toggle"
@@ -194,7 +249,11 @@ function Register() {
                 setShowConfirmPassword(!showConfirmPassword)
               }
             >
-              {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              {showConfirmPassword ? (
+                <EyeOff size={18} />
+              ) : (
+                <Eye size={18} />
+              )}
             </button>
           </div>
 
@@ -206,35 +265,29 @@ function Register() {
             </p>
           )}
 
-          <label htmlFor="role">Account type</label>
-          <select
-            id="role"
-            name="role"
-            className="auth-select"
-            value={formData.role}
-            onChange={handleChange}
-          >
-            <option value="citizen">Citizen</option>
-            <option value="admin">Admin</option>
-            <option value="maintenance">Maintenance personnel</option>
-          </select>
-
           <div className="auth-security-note">
             <ShieldCheck size={18} />
-            <span>Your account details should be handled securely.</span>
+            <span>New accounts are registered with Citizen access.</span>
           </div>
 
           <button
             type="submit"
             className="auth-submit"
             disabled={
+              isLoading ||
               !allPasswordChecksPassed ||
               !passwordsMatch
             }
           >
-            Create account
-            <ArrowRight size={18} />
+            {isLoading ? 'Creating account...' : 'Create account'}
+            {!isLoading && <ArrowRight size={18} />}
           </button>
+
+          {message && (
+            <p className="auth-feedback" role="status">
+              {message}
+            </p>
+          )}
         </form>
 
         <p className="auth-switch">
