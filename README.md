@@ -1,235 +1,252 @@
-# CivicFlow — Citizen Frontend
+# CivicFlow 🏙️
+### Smart Civic Issue Reporting and Infrastructure Management
 
-The citizen-facing frontend of **CivicFlow**, a Public Infrastructure Asset & Issue Management System designed to help citizens report local infrastructure problems and track their resolution.
+CivicFlow is a web-based civic issue reporting and infrastructure management platform designed to help citizens report public infrastructure problems and enable authorities to monitor, manage, and resolve them efficiently.
 
-## Overview
+The platform aims to improve communication between citizens and civic authorities through transparent complaint tracking, centralized issue management, and structured maintenance workflows.
 
-The CivicFlow Citizen Portal provides an interface for citizens to:
-- Register and log in.
-- View their dashboard and report statistics.
-- Submit infrastructure-related complaints.
-- Pinpoint issue locations using an interactive map.
-- Upload supporting photographs.
-- Track submitted reports and their statuses.
+---
 
-## Tech Stack
+## 🛠️ Tech Stack
 
-| Technology | Purpose |
+| Layer | Technologies |
 |---|---|
-| React | Frontend UI development |
-| Vite | Development server and build tool |
-| JavaScript | Application logic |
-| CSS | Styling and responsive layouts |
-| React Router DOM | Client-side navigation |
-| Lucide React | Interface icons |
-| Leaflet | Interactive maps |
-| React Leaflet | React integration for Leaflet |
-| OpenStreetMap | Map tile provider |
-| localStorage | Temporary report storage |
-| sessionStorage | Temporary demo authentication |
+| Frontend | React, Vite, JavaScript, CSS |
+| Backend | Python, FastAPI |
+| Database | SQLite, SQLAlchemy |
+| Authentication | JWT, Password Hashing |
+| API Testing | FastAPI Swagger UI |
+| Version Control | Git, GitHub |
 
-## Project Structure
+---
+
+## ✨ Project Features
+
+### 1. Citizen Authentication
+**Status: Implemented**
+
+- Citizen registration and login.
+- Password hashing and JWT-based authentication.
+- Role-based access handling.
+- Authenticated profile retrieval.
+- Session-based token storage on the frontend.
+
+### 2. Citizen Dashboard
+**Status: Connected to Backend**
+
+- Displays the logged-in citizen's profile.
+- Fetches real complaint data from the backend.
+- Displays complaint statistics:
+  - Total complaints.
+  - Complaints in progress.
+  - Resolved complaints.
+- Shows recent complaints and their statuses.
+- Supports complaint search.
+- Includes logout functionality.
+
+### 3. Complaint Reporting
+**Status: Frontend Available | Backend Integration Pending**
+
+- Complaint reporting interface is available.
+- Backend supports complaint creation.
+- Supports complaint categories, location coordinates, address, description, and image uploads.
+- Frontend-to-backend integration and end-to-end testing remain pending.
+
+### 4. My Reports
+**Status: Frontend Available | Backend Integration Pending**
+
+- Interface for viewing submitted complaints is available.
+- Backend provides an endpoint to retrieve complaints belonging to the authenticated citizen.
+- Real API integration and testing remain pending.
+
+### 5. Admin Dashboard
+**Status: Existing Page Integrated | Backend Integration Pending**
+
+- Existing Admin Dashboard JSX and CSS have been integrated into the React frontend.
+- Admin route is available at `/admin`.
+- Backend provides APIs for complaint management, verification, rejection, worker retrieval, and maintenance assignment.
+- Connecting the dashboard to these APIs and implementing functional admin actions remain pending.
+
+### 6. Maintenance Management
+**Status: Backend Foundation Available | Frontend Pending**
+
+- Backend provides maintenance task retrieval and status update endpoints.
+- Worker-facing interface and complete maintenance workflow remain to be implemented and tested.
+
+---
+
+## 📁 Project Structure
 
 ```text
-frontend/
-├── public/
-│   ├── favicon.svg
-│   └── icons.svg
+CivicFlow/
 │
-├── src/
-│   ├── assets/
-│   │   └── hero.png
-│   │
-│   ├── components/
-│   │   └── CommunityMap.jsx
-│   │
-│   ├── pages/
-│   │   ├── Login.jsx
-│   │   ├── Register.jsx
-│   │   ├── CitizenDashboard.jsx
-│   │   ├── ReportIssue.jsx
-│   │   └── MyReports.jsx
-│   │
-│   ├── App.jsx
-│   ├── App.css
-│   ├── index.css
-│   └── main.jsx
+├── backend/
+│   ├── routers/
+│   ├── uploads/
+│   ├── main.py
+│   ├── models.py
+│   ├── schemas.py
+│   ├── database.py
+│   ├── security.py
+│   ├── services.py
+│   ├── config.py
+│   └── requirements.txt
 │
-├── index.html
-├── package.json
-├── package-lock.json
-└── vite.config.js
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── pages/
+│   │   │   ├── admin/
+│   │   │   │   └── AdminDashboard.jsx
+│   │   │   ├── CitizenDashboard.jsx
+│   │   │   ├── Login.jsx
+│   │   │   ├── Register.jsx
+│   │   │   ├── ReportIssue.jsx
+│   │   │   └── MyReports.jsx
+│   │   ├── components/
+│   │   ├── services/
+│   │   │   └── api.js
+│   │   ├── App.jsx
+│   │   ├── App.css
+│   │   └── index.css
+│   ├── package.json
+│   └── vite.config.js
+│
+└── README.md
 ```
 
-## Features Implemented
+---
 
-### 1. Landing Page
-- Project introduction and navigation.
-- About, features and workflow sections.
-- Links to registration and login.
-
-### 2. Authentication Interface
-- Citizen registration and login pages.
-- Password visibility toggle.
-- Password requirement indicators.
-- Basic form validation.
-
-### 3. Citizen Dashboard
-- Overview of submitted reports.
-- Total, in-progress and resolved report statistics.
-- Recent report display.
-- Quick navigation to reporting and tracking features.
-- Community map section.
-
-### 4. Report an Issue
-Citizens can submit infrastructure complaints with:
-- Issue title.
-- Issue category.
-- Location description.
-- Detailed issue description.
-- Optional photograph selection.
-- Interactive map-based location selection.
-
-**Map integration:**
-- Built using Leaflet and React Leaflet.
-- Initially centred on Mysuru, Karnataka.
-- Citizens can click on the map to place a marker.
-- Selected latitude and longitude are captured with the report.
-
-### 5. My Reports
-- Displays submitted citizen reports.
-- Search by report information.
-- Filter reports by status.
-- Displays report category, location, date and reference ID.
-
-### 6. Community Map
-- Interactive OpenStreetMap-based map.
-- Mysuru as the initial map location.
-- Leaflet zoom controls.
-- Foundation for displaying reported infrastructure issues geographically.
-
-## Report Data Structure
-
-The current frontend uses the following report structure:
-
-```json
-{
-  "id": "CF...",
-  "title": "Streetlight not working",
-  "category": "Streetlights",
-  "location": "Vijayanagar, Mysuru",
-  "description": "Streetlight is not functioning",
-  "coordinates": {
-    "latitude": 12.2958,
-    "longitude": 76.6394
-  },
-  "status": "Pending",
-  "date": "06 Dec 2026",
-  "createdAt": "ISO timestamp"
-}
-```
-
-Supported issue categories:
-- Roads
-- Streetlights
-- Drainage
-- Water Supply
-- Waste Management
-- Public Spaces
-- Other
-
-Report statuses currently used:
-- Pending
-- In Progress
-- Resolved
-
-## Local Development Setup
+## 🚀 Getting Started
 
 ### Prerequisites
-- Node.js
-- npm
+
+- Python 3.10+
+- Node.js and npm
 - Git
 
-### Installation
-
-Clone the repository:
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/charitha1702/CivicFlow.git
+cd CivicFlow
 ```
 
-Navigate to the frontend directory:
+### 2. Start the Backend
 
 ```bash
-cd CivicFlow/frontend
+cd backend
+python -m venv venv
+```
+
+Activate the virtual environment:
+
+**Windows PowerShell**
+```powershell
+.\venv\Scripts\Activate.ps1
 ```
 
 Install dependencies:
 
 ```bash
-npm install
+pip install -r requirements.txt
 ```
 
-Start the development server:
+Create a `.env` file using `.env.example` and configure the required environment variables.
+
+Start the server:
 
 ```bash
+python -m uvicorn main:app --reload
+```
+
+Backend: `http://127.0.0.1:8000`
+
+API Documentation: `http://127.0.0.1:8000/docs`
+
+### 3. Start the Frontend
+
+Open a separate terminal:
+
+```bash
+cd frontend
+npm install
 npm run dev
 ```
 
-Open the local development URL:
-
-```text
-http://localhost:5173/
-```
-
-## Current Development Status
-
-The citizen-facing frontend has been implemented with working navigation, interactive forms, dashboard views, browser-based report storage and map-based coordinate selection.
-
-**Current implementation uses temporary browser storage and demo authentication.** It is not yet connected to the production backend.
-
-### Pending Backend Integration
-- Real citizen registration and authentication.
-- Secure session management.
-- Report submission through FastAPI APIs.
-- PostgreSQL-backed report storage.
-- Fetching reports belonging to authenticated citizens.
-- Community map markers using submitted report coordinates.
-- Secure photograph upload and retrieval.
-- Live report status updates.
-
-### Security Considerations
-The current frontend validations are intended for user experience only. Backend validation and authorization are required for actual security.
-
-The backend must independently enforce:
-- Authentication and role-based authorization.
-- Citizen report ownership.
-- Input and coordinate validation.
-- Secure password hashing.
-- Photograph content and size validation.
-- Safe handling of user-submitted content.
-- ###  Admin Dashboard & Complaint Management
-
-Responsible for developing the Admin Dashboard module of CivicFlow, which helps administrators manage and monitor citizen complaints efficiently.
-
-**Key Contributions:**
-- Designed and developed the Admin Dashboard using React and CSS.
-- Created a dashboard to monitor complaint statistics and statuses.
-- Added options to verify and reject submitted complaints.
-- Implemented an option to assign maintenance work.
-- Added a Maintenance Overview to track ongoing work.
-- Integrated the Admin Dashboard into the main application.
-
-**Purpose:** To make complaint management easier, improve monitoring, and help administrators coordinate maintenance activities effectively.
-
-**Current Status:** Frontend implementation completed with demo data. Backend integration is pending.
-
-## Developer
-
-**Frontend Development:** Citizen Portal, UI/UX, React components, routing, report forms, dashboard, report tracking and map integration.
-
-**Repository:** [CivicFlow — GitHub](https://github.com/charitha1702/CivicFlow)
+Frontend: `http://localhost:5173`
 
 ---
 
-*CivicFlow — Making neighbourhood infrastructure reporting more accessible, transparent and accountable.*
+## 🔌 Backend API Overview
+
+| Module | Endpoint | Purpose |
+|---|---|---|
+| Authentication | `POST /auth/register` | Register a citizen |
+| Authentication | `POST /auth/login` | Authenticate a user |
+| Authentication | `GET /auth/me` | Retrieve logged-in profile |
+| Complaints | `POST /complaints/` | Submit a complaint |
+| Complaints | `GET /complaints/my` | Retrieve citizen complaints |
+| Complaints | `GET /complaints/{id}` | Retrieve complaint details |
+| Admin | `GET /admin/complaints` | Retrieve complaints for administration |
+| Admin | `PATCH /admin/complaints/{id}/verify` | Verify a complaint |
+| Admin | `PATCH /admin/complaints/{id}/reject` | Reject a complaint |
+| Admin | `GET /admin/workers` | Retrieve workers |
+| Admin | `POST /admin/maintenance/assign` | Assign maintenance work |
+| Maintenance | `GET /maintenance/tasks` | Retrieve assigned tasks |
+| Maintenance | `PATCH /maintenance/tasks/{id}/status` | Update task status |
+
+---
+
+## 📌 Remaining Work
+
+The following tasks are pending for the team:
+
+- [ ] Connect the complaint reporting form to the backend API.
+- [ ] Integrate the My Reports page with real citizen complaint data.
+- [ ] Connect the Community Map to real complaint locations, if not already integrated.
+- [ ] Connect the Admin Dashboard to backend APIs.
+- [ ] Implement admin complaint verification and rejection actions.
+- [ ] Implement worker management and maintenance assignment.
+- [ ] Develop the worker dashboard and maintenance workflow.
+- [ ] Integrate maintenance task status updates.
+- [ ] Perform end-to-end testing across citizen, admin, and worker roles.
+- [ ] Strengthen security configurations before deployment.
+- [ ] Configure production environment variables, CORS, and deployment.
+
+---
+
+## 👩‍💻 Development Contribution
+
+### Citizen Module & Frontend Integration
+
+- Integrated citizen registration and login with FastAPI authentication APIs.
+- Implemented frontend API request handling with JWT authorization.
+- Connected the Citizen Dashboard to real user profile and complaint data.
+- Added dynamic complaint statistics, search, and recent complaint display.
+- Integrated the existing Admin Dashboard page into the React application.
+- Configured application routes for the citizen and admin pages.
+
+### Team Responsibilities
+
+The remaining frontend-backend integrations, admin functionality, maintenance workflow, testing, security hardening, and deployment are pending team completion.
+
+---
+
+## 🔐 Security Notes
+
+- Passwords are hashed on the backend.
+- JWT authentication is used for protected API access.
+- Role-based authorization is enforced by backend routes.
+- Environment secrets must remain in `.env` and must never be committed to GitHub.
+- Production deployment requires appropriate CORS restrictions and secure environment configuration.
+
+---
+
+## 📄 Project Status
+
+CivicFlow has its core backend foundation, citizen authentication, and a backend-connected Citizen Dashboard in place. The existing Admin Dashboard has also been integrated into the frontend.
+
+The remaining work focuses on completing API integrations, implementing administrative and maintenance workflows, testing, and deployment.
+
+**Project Status: In Development**
