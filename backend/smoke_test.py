@@ -5,10 +5,15 @@ import os
 import tempfile
 
 _tmp = tempfile.mkdtemp()
-os.environ["SECRET_KEY"] = "test-secret"
+os.environ["SECRET_KEY"] = "smoke-test-signing-key-32-bytes-minimum"
 os.environ["SIGNUP_KEY"] = "test-key"
+os.environ["APP_ENV"] = "development"
 os.environ["DATABASE_URL"] = f"sqlite:///{_tmp}/test.db".replace("\\", "/")
 os.environ["UPLOAD_DIR"] = os.path.join(_tmp, "uploads")
+
+from migrate import main as migrate_database  # noqa: E402
+
+migrate_database()
 
 from fastapi.testclient import TestClient  # noqa: E402
 
@@ -23,26 +28,30 @@ def login(client, email, password):
 
 with TestClient(app) as c:
     # 1. register three users
-    r = c.post("/auth/register", json={"full_name": "Cathy Citizen", "email": "cit@x.com", "password": "pass1234"})
+    test_password = "CivicFlow!Test2026"
+    r = c.post("/auth/register", json={"full_name": "Cathy Citizen", "email": "cit@x.com", "password": test_password})
     assert r.status_code == 201, r.text
-    r = c.post("/auth/register", json={"full_name": "Adam Admin", "email": "adm@x.com", "password": "pass1234",
+    r = c.post("/auth/register", json={"full_name": "Adam Admin", "email": "adm@x.com", "password": test_password,
                                        "role": "admin", "signup_key": "test-key"})
     assert r.status_code == 201, r.text
-    r = c.post("/auth/register", json={"full_name": "Wally Worker", "email": "wor@x.com", "password": "pass1234",
+    r = c.post("/auth/register", json={"full_name": "Wally Worker", "email": "wor@x.com", "password": test_password,
                                        "role": "worker", "signup_key": "test-key"})
     assert r.status_code == 201, r.text
     worker_id = r.json()["id"]
     # wrong key must fail
-    r = c.post("/auth/register", json={"full_name": "Evil", "email": "ev@x.com", "password": "pass1234",
+    r = c.post("/auth/register", json={"full_name": "Evil", "email": "ev@x.com", "password": test_password,
                                        "role": "admin", "signup_key": "wrong"})
     assert r.status_code == 403
     # duplicate email must fail
-    r = c.post("/auth/register", json={"full_name": "Cathy 2", "email": "cit@x.com", "password": "pass1234"})
+    r = c.post("/auth/register", json={"full_name": "Cathy 2", "email": "cit@x.com", "password": test_password})
     assert r.status_code == 400
 
     # 2. login
-    cit, adm, wor = login(c, "cit@x.com", "pass1234"), login(c, "adm@x.com", "pass1234"), login(c, "wor@x.com", "pass1234")
+    cit, adm, wor = login(c, "cit@x.com", test_password), login(c, "adm@x.com", test_password), login(c, "wor@x.com", test_password)
     assert c.post("/auth/login", data={"username": "cit@x.com", "password": "bad"}).status_code == 401
+    r = c.patch("/auth/me", headers=cit, json={"full_name": "Cathy Citizen Updated", "email": "citizen-updated@x.com"})
+    assert r.status_code == 200 and r.json()["full_name"] == "Cathy Citizen Updated", r.text
+    assert c.patch("/auth/me", headers=cit, json={"email": "adm@x.com"}).status_code == 400
 
     # 3. citizen submits complaint with image
     png = b"\x89PNG\r\n\x1a\n" + b"0" * 50

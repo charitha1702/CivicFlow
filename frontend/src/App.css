@@ -1540,6 +1540,84 @@ a {
   color: #A66F61;
 }
 
+.report-status.verified,
+.report-status.assigned {
+  background: #EAF0F5;
+  color: #52728C;
+}
+
+.report-status.rejected {
+  background: #F8E9E9;
+  color: #A64F4F;
+}
+
+.report-details-link {
+  color: #52677D;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.report-details-link:hover { text-decoration: underline; }
+
+.topbar-actions { position: relative; }
+.notification-dot { position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: #D8685D; }
+.notification-panel { position: absolute; z-index: 1200; top: calc(100% + 12px); right: 0; width: min(340px, calc(100vw - 32px)); padding: 16px; border: 1px solid #E0E8EC; border-radius: 10px; background: #fff; box-shadow: 0 14px 38px rgba(32, 44, 57, 0.15); }
+.notification-panel h3 { font-size: 14px; margin: 0 0 10px; }
+.notification-panel a { display: block; padding: 10px 0; border-top: 1px solid #EDF1F3; color: #344554; text-decoration: none; }
+.notification-panel a span { display: block; margin-top: 4px; color: #8093A3; font-size: 12px; }
+.notification-panel p { color: #8093A3; font-size: 13px; margin: 10px 0 0; }
+.account-settings { margin: 12px 28px 0; padding: 22px; border: 1px solid #E0E8EC; border-radius: 10px; background: #fff; }
+.account-settings-heading h2 { margin: 0 0 5px; font-size: 18px; }
+.account-settings-heading p { color: #718091; font-size: 13px; }
+.account-settings-heading button, .account-settings form button { padding: 9px 14px; border: 0; border-radius: 6px; background: #202C39; color: #fff; cursor: pointer; }
+.account-settings form { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px; align-items: center; margin-top: 18px; }
+.account-settings form label { color: #52677D; font-size: 13px; font-weight: 600; }
+.account-settings form input { min-height: 40px; padding: 8px 10px; border: 1px solid #DCE6EB; border-radius: 6px; font: inherit; }
+.account-settings form button { grid-column: 2; justify-self: start; }
+.account-settings form p { grid-column: 1 / -1; color: #52677D; }
+
+.complaint-detail-page {
+  width: min(1080px, calc(100% - 40px));
+  margin: 40px auto;
+  color: #202C39;
+}
+
+.detail-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #52677D;
+  text-decoration: none;
+  margin-bottom: 30px;
+}
+
+.complaint-detail-header { margin-bottom: 26px; }
+.complaint-detail-header h1 { margin: 8px 0 12px; font-size: clamp(28px, 4vw, 40px); }
+.complaint-detail-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 20px; }
+.detail-card { background: white; border: 1px solid #E2E9ED; border-radius: 12px; padding: 24px; }
+.detail-card h2 { font-size: 19px; margin: 0 0 18px; }
+.detail-description { color: #465767; line-height: 1.7; white-space: pre-wrap; }
+.detail-meta { display: flex; gap: 8px; align-items: center; color: #718091; margin-top: 14px; }
+.complaint-photo { display: block; width: min(100%, 560px); max-height: 360px; object-fit: cover; border-radius: 8px; margin-top: 20px; }
+.detail-rejection { margin-top: 18px; padding: 14px; border-radius: 8px; background: #F8E9E9; color: #873F3F; }
+.assignment-detail { margin-top: 20px; padding-top: 16px; border-top: 1px solid #E6ECEF; color: #52677D; }
+.assignment-detail h3 { margin: 0 0 9px; color: #344554; font-size: 15px; }
+.assignment-detail p + p { margin-top: 7px; }
+.status-timeline { list-style: none; padding: 0; margin: 0; }
+.status-timeline li { position: relative; padding: 0 0 22px 22px; border-left: 2px solid #DCE6EB; }
+.status-timeline li:last-child { border-left-color: transparent; padding-bottom: 0; }
+.status-timeline li::before { content: ''; position: absolute; left: -6px; top: 2px; width: 10px; height: 10px; border-radius: 50%; background: #52677D; }
+.status-timeline time, .status-timeline span { display: block; color: #8093A3; font-size: 12px; margin-top: 5px; }
+.status-timeline p { color: #52677D; font-size: 13px; margin: 8px 0 0; }
+
+@media (max-width: 760px) {
+  .complaint-detail-grid { grid-template-columns: 1fr; }
+  .complaint-detail-page { width: min(100% - 28px, 1080px); margin: 24px auto; }
+  .account-settings { margin: 12px 14px 0; }
+  .account-settings form { grid-template-columns: 1fr; }
+  .account-settings form button { grid-column: 1; }
+}
+
 /* Map */
 
 .dashboard-map-placeholder {

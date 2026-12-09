@@ -17,6 +17,7 @@ import {
   Send
 } from 'lucide-react'
 import '../App.css'
+import { apiRequest, getErrorMessage, getUser } from '../api'
 
 // Handles clicks on the map and displays the selected marker
 function LocationPicker({ onLocationSelect, selectedLocation }) {
@@ -56,19 +57,10 @@ function ReportIssue() {
   const [locationCoordinates, setLocationCoordinates] = useState(null)
   const [photo, setPhoto] = useState(null)
   const [message, setMessage] = useState('')
-
-  const REPORTS_STORAGE_KEY = 'civicflow_reports'
+  const [submitting, setSubmitting] = useState(false)
 
   // Temporary authentication check
-  const session = sessionStorage.getItem('civicflow_user')
-
-  let user = null
-
-  try {
-    user = session ? JSON.parse(session) : null
-  } catch {
-    sessionStorage.removeItem('civicflow_user')
-  }
+  const user = getUser()
 
   if (!user || user.role !== 'citizen') {
     return <Navigate to="/login" replace />
@@ -106,45 +98,24 @@ function ReportIssue() {
     setMessage('')
   }
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
-
+    if (!locationCoordinates) {
+      setMessage('Select the issue location on the map before submitting.')
+      return
+    }
+    setSubmitting(true)
+    setMessage('')
     try {
-      const existingReports = JSON.parse(
-        localStorage.getItem(REPORTS_STORAGE_KEY) || '[]'
-      )
-
-      const reports = Array.isArray(existingReports)
-        ? existingReports
-        : []
-
-      const newReport = {
-        id: `CF${Date.now()}`,
-        title: formData.title.trim(),
-        category: formData.category,
-        location: formData.location.trim(),
-        description: formData.description.trim(),
-
-        // Coordinates selected on the map
-        coordinates: locationCoordinates,
-
-        status: 'Pending',
-
-        date: new Date().toLocaleDateString('en-IN', {
-          day: '2-digit',
-          month: 'short',
-          year: 'numeric'
-        }),
-
-        createdAt: new Date().toISOString()
-      }
-
-      reports.unshift(newReport)
-
-      localStorage.setItem(
-        REPORTS_STORAGE_KEY,
-        JSON.stringify(reports)
-      )
+      const body = new FormData()
+      body.set('title', formData.title.trim())
+      body.set('description', formData.description.trim())
+      body.set('category', formData.category)
+      body.set('address', formData.location.trim())
+      body.set('latitude', String(locationCoordinates.latitude))
+      body.set('longitude', String(locationCoordinates.longitude))
+      if (photo) body.set('image', photo)
+      await apiRequest('/complaints/', { method: 'POST', body })
 
       setFormData({
         title: '',
@@ -159,8 +130,9 @@ function ReportIssue() {
       setMessage('Your report has been submitted successfully!')
 
     } catch (error) {
-      console.error('Report submission failed:', error)
-      setMessage('Unable to save your report. Please try again.')
+      setMessage(getErrorMessage(error))
+    } finally {
+      setSubmitting(false)
     }
   }
 
@@ -227,13 +199,12 @@ function ReportIssue() {
               required
             >
               <option value="">Select a category</option>
-              <option value="Roads">Roads</option>
-              <option value="Streetlights">Streetlights</option>
-              <option value="Drainage">Drainage</option>
-              <option value="Water Supply">Water Supply</option>
-              <option value="Waste Management">Waste Management</option>
-              <option value="Public Spaces">Public Spaces</option>
-              <option value="Other">Other</option>
+              <option value="road_damage">Road damage</option>
+              <option value="pothole">Pothole</option>
+              <option value="streetlight">Streetlight</option>
+              <option value="drainage">Drainage</option>
+              <option value="bus_stop">Bus stop</option>
+              <option value="other">Other</option>
             </select>
           </div>
 
@@ -356,8 +327,8 @@ function ReportIssue() {
             </p>
           </div>
 
-          <button type="submit" className="report-submit-button">
-            Submit report
+          <button type="submit" className="report-submit-button" disabled={submitting}>
+            {submitting ? 'Submitting…' : 'Submit report'}
             <Send size={17} />
           </button>
 

@@ -9,7 +9,7 @@ from config import SIGNUP_KEY
 from constants import Role
 from database import get_db
 from models import User
-from schemas import RegisterRequest, TokenResponse, UserOut
+from schemas import ProfileUpdate, RegisterRequest, TokenResponse, UserOut
 from security import create_access_token, get_current_user, hash_password, verify_password
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
@@ -56,4 +56,23 @@ def login(form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get
 @router.get("/me", response_model=UserOut)
 def me(current_user: User = Depends(get_current_user)):
     """Returns the logged-in user (useful for frontend to check the token)."""
+    return current_user
+
+
+@router.patch("/me", response_model=UserOut)
+def update_me(
+    data: ProfileUpdate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    if data.email is not None:
+        email = data.email.strip().lower()
+        existing = db.query(User).filter(User.email == email, User.id != current_user.id).first()
+        if existing:
+            raise HTTPException(status_code=400, detail="This email is already registered.")
+        current_user.email = email
+    if data.full_name is not None:
+        current_user.full_name = data.full_name.strip()
+    db.commit()
+    db.refresh(current_user)
     return current_user

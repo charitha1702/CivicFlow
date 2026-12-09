@@ -1,5 +1,5 @@
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   MapPin,
   LayoutDashboard,
@@ -21,72 +21,51 @@ import {
 
 import { Link, Navigate } from 'react-router-dom'
 import '../App.css'
+import { apiRequest, clearSession, getErrorMessage, getUser, presentReport } from '../api'
 
 function MyReports() {
-  const session = sessionStorage.getItem('civicflow_user')
+  const user = getUser()
+  const [reports, setReports] = useState([])
+  const [searchTerm, setSearchTerm] = useState('')
+  const [activeFilter, setActiveFilter] = useState('All')
+  const [loadError, setLoadError] = useState('')
+  useEffect(() => {
+    apiRequest('/complaints/my')
+      .then((data) => setReports(data.map(presentReport)))
+      .catch((error) => setLoadError(getErrorMessage(error)))
+  }, [])
 
-  if (!session) {
-    return <Navigate to="/login" replace />
-  }
-
-  let user
-
-  try {
-    user = JSON.parse(session)
-  } catch {
-    sessionStorage.removeItem('civicflow_user')
-    return <Navigate to="/login" replace />
-  }
-
-  if (user.role !== 'citizen') {
-    return <Navigate to="/login" replace />
-  }
+  if (!user || user.role !== 'citizen') return <Navigate to="/login" replace />
 
   const handleLogout = () => {
-    sessionStorage.removeItem('civicflow_user')
+    clearSession()
     window.location.href = '/login'
   }
 
-  let reports = []
-
-  try {
-    const savedReports = JSON.parse(
-      localStorage.getItem('civicflow_reports') || '[]'
-    )
-
-    reports = Array.isArray(savedReports) ? savedReports : []
-  } catch {
-    reports = []
-  }
-
-  const [searchTerm, setSearchTerm] = useState('')
-  const [activeFilter, setActiveFilter] = useState('All')
-
-  const filters = ['All', 'Pending', 'In Progress', 'Resolved']
+  const filters = ['All', 'Pending', 'Under review', 'Assigned', 'In Progress', 'Resolved', 'Rejected']
 
   const getCategoryIcon = (category) => {
     const icons = {
-      Roads: '🛣️',
-      Streetlights: '💡',
-      Drainage: '💧',
-      'Water Supply': '🚰',
-      'Waste Management': '🗑️',
-      'Public Spaces': '🌳',
-      Other: '📌'
+      road_damage: '🛣️',
+      pothole: '🕳️',
+      streetlight: '💡',
+      drainage: '💧',
+      bus_stop: '🚌',
+      other: '📌'
     }
 
     return icons[category] || '📌'
   }
 
   const getStatusIcon = (status) => {
-    if (status === 'Resolved') return <CheckCircle2 size={14} />
-    if (status === 'Pending') return <AlertCircle size={14} />
+    if (status === 'resolved') return <CheckCircle2 size={14} />
+    if (status === 'pending' || status === 'rejected') return <AlertCircle size={14} />
     return <Clock3 size={14} />
   }
 
   const filteredReports = reports.filter((report) => {
     const matchesFilter =
-      activeFilter === 'All' || report.status === activeFilter
+      activeFilter === 'All' || report.statusLabel === activeFilter
 
     const searchValue = searchTerm.toLowerCase()
 
@@ -94,6 +73,7 @@ function MyReports() {
       report.title,
       report.id,
       report.category,
+      report.categoryLabel,
       report.location
     ].some((value) =>
       String(value || '').toLowerCase().includes(searchValue)
@@ -111,19 +91,19 @@ function MyReports() {
     },
     {
       label: 'Pending',
-      value: reports.filter((r) => r.status === 'Pending').length,
+      value: reports.filter((r) => r.status === 'pending').length,
       icon: AlertCircle,
       color: 'orange'
     },
     {
       label: 'In progress',
-      value: reports.filter((r) => r.status === 'In Progress').length,
+      value: reports.filter((r) => ['assigned', 'in_progress'].includes(r.status)).length,
       icon: Clock3,
       color: 'purple'
     },
     {
       label: 'Resolved',
-      value: reports.filter((r) => r.status === 'Resolved').length,
+      value: reports.filter((r) => r.status === 'resolved').length,
       icon: CheckCircle2,
       color: 'green'
     }
@@ -186,7 +166,7 @@ function MyReports() {
           <div className="sidebar-profile">
             <div className="profile-avatar">C</div>
             <div>
-              <strong>Citizen User</strong>
+              <strong>{user.full_name}</strong>
               <span>Community Member</span>
             </div>
           </div>
@@ -312,7 +292,7 @@ function MyReports() {
             {/* Reports */}
             <div className="my-reports-list">
 
-              {filteredReports.length > 0 ? (
+              {loadError ? <p role="alert">{loadError}</p> : filteredReports.length > 0 ? (
                 filteredReports.map((report) => (
                   <article className="my-report-card" key={report.id}>
 
@@ -325,17 +305,15 @@ function MyReports() {
                         <h3>{report.title}</h3>
 
                         <span className={`report-status ${
-                          String(report.status || 'Pending')
-                            .toLowerCase()
-                            .replace(' ', '-')
+                          String(report.status || 'pending').replaceAll('_', '-')
                         }`}>
                           {getStatusIcon(report.status)}
-                          {report.status || 'Pending'}
+                          {report.statusLabel}
                         </span>
                       </div>
 
                       <p className="my-report-category">
-                        {report.category}
+                        {report.categoryLabel}
                       </p>
 
                       <div className="my-report-meta">
@@ -346,13 +324,14 @@ function MyReports() {
 
                         <span>
                           <FileText size={14} />
-                          {report.id}
+                          CF{report.id}
                         </span>
 
                         <span>
                           <Clock3 size={14} />
                           {report.date}
                         </span>
+                        <Link className="report-details-link" to={`/reports/${report.id}`}>Details</Link>
                       </div>
                     </div>
 
@@ -390,8 +369,7 @@ function MyReports() {
 
           <p className="my-reports-note">
             <AlertCircle size={15} />
-            Report information currently uses local demo storage.
-            Live status updates will be available after backend integration.
+            Reports and status updates are loaded from CivicFlow.
           </p>
 
         </div>

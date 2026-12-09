@@ -1,6 +1,6 @@
 
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   ArrowLeft,
   Mail,
@@ -10,13 +10,15 @@ import {
   EyeOff,
   ShieldCheck
 } from 'lucide-react'
-import { apiRequest } from '../services/api'
 import '../App.css'
+import { apiRequest, getErrorMessage, saveSession } from '../api'
 
 function Login() {
-  const [isLoading, setIsLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
-  const [message, setMessage] = useState('')
+  const location = useLocation()
+  const [message, setMessage] = useState(location.state?.message || '')
+  const [submitting, setSubmitting] = useState(false)
+  const navigate = useNavigate()
 
   const [formData, setFormData] = useState({
     email: '',
@@ -36,53 +38,22 @@ function Login() {
 
   const handleSubmit = async (event) => {
     event.preventDefault()
-
+    setSubmitting(true)
     setMessage('')
-    setIsLoading(true)
-
     try {
-      const loginData = new URLSearchParams()
-      loginData.append('username', formData.email.trim())
-      loginData.append('password', formData.password)
-
-      const response = await apiRequest('/auth/login', {
+      const body = new URLSearchParams({ username: formData.email, password: formData.password })
+      const result = await apiRequest('/auth/login', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded'
-        },
-        body: loginData
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body
       })
-
-      if (!response.access_token || !response.user) {
-        throw new Error('Invalid response from server.')
-      }
-
-      sessionStorage.setItem(
-        'civicflow_token',
-        response.access_token
-      )
-
-      sessionStorage.setItem(
-        'civicflow_user',
-        JSON.stringify(response.user)
-      )
-
-      if (response.user.role === 'citizen') {
-        window.location.href = '/citizen-dashboard'
-      } else if (response.user.role === 'admin') {
-        window.location.href = '/admin'
-      } else if (response.user.role === 'worker') {
-        window.location.href = '/maintenance'
-      } else {
-        sessionStorage.removeItem('civicflow_token')
-        sessionStorage.removeItem('civicflow_user')
-        throw new Error('Unrecognized account role.')
-      }
-
+      saveSession(result.access_token, result.user)
+      const destinations = { citizen: '/citizen-dashboard', admin: '/admin', worker: '/maintenance' }
+      navigate(destinations[result.user.role] || '/')
     } catch (error) {
-      setMessage(error.message || 'Login failed. Please try again.')
+      setMessage(getErrorMessage(error))
     } finally {
-      setIsLoading(false)
+      setSubmitting(false)
     }
   }
 
@@ -156,17 +127,13 @@ function Login() {
             <span>Your account deserves secure access.</span>
           </div>
 
-          <button
-            type="submit"
-            className="auth-submit"
-            disabled={isLoading}
-          >
-            {isLoading ? 'Signing in...' : 'Sign in'}
-            {!isLoading && <ArrowRight size={18} />}
+          <button type="submit" className="auth-submit" disabled={submitting}>
+            {submitting ? 'Signing in…' : 'Sign in'}
+            <ArrowRight size={18} />
           </button>
 
           {message && (
-            <p className="auth-feedback" role="alert">
+            <p className="auth-feedback" role="status">
               {message}
             </p>
           )}

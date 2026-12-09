@@ -3,13 +3,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-import models  # noqa: F401  (needed so the tables are known before create_all)
 from config import CORS_ORIGINS, UPLOAD_DIR
-from database import Base, engine
 from routers import admin, auth, complaints, maintenance
-
-# Creates all tables automatically if they do not exist yet.
-Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
     title="Public Infrastructure Asset Monitoring System",

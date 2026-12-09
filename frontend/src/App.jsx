@@ -1,5 +1,5 @@
 
-import AdminDashboard from './pages/admin/AdminDashboard'
+import { useEffect, useState } from 'react'
 import { MapPin, ArrowRight, Menu } from 'lucide-react'
 import './App.css'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
@@ -8,8 +8,27 @@ import Register from './pages/Register'
 import CitizenDashboard from './pages/CitizenDashboard'
 import ReportIssue from './pages/ReportIssue'
 import MyReports from './pages/MyReports'
+import AdminDashboard from './pages/AdminDashboard'
+import WorkerDashboard from './pages/WorkerDashboard'
+import ComplaintDetails from './pages/ComplaintDetails'
+import { apiRequest, CATEGORY_LABELS, STATUS_LABELS } from './api'
 
 function Home() {
+  const [overview, setOverview] = useState([])
+  const [overviewError, setOverviewError] = useState('')
+  const [overviewLoading, setOverviewLoading] = useState(true)
+  useEffect(() => {
+    apiRequest('/complaints/')
+      .then(setOverview)
+      .catch((error) => setOverviewError(error.message))
+      .finally(() => setOverviewLoading(false))
+  }, [])
+
+  const underReview = overview.filter((item) => ['pending', 'verified'].includes(item.status)).length
+  const inProgress = overview.filter((item) => ['assigned', 'in_progress'].includes(item.status)).length
+  const resolved = overview.filter((item) => item.status === 'resolved').length
+  const recentReports = overview.slice(0, 3)
+
   return (
     <main>
       {/* Navigation */}
@@ -184,33 +203,31 @@ function Home() {
         <span className="dashboard-eyebrow">CIVICFLOW / OVERVIEW</span>
         <h3>Community overview</h3>
       </div>
-      <span className="dashboard-status">
-        <span></span> DEMO DATA
-      </span>
+      <span className="dashboard-status"><span></span> LIVE REPORTS</span>
     </div>
 
     <div className="dashboard-stats">
       <div className="dashboard-stat">
         <span>Total reports</span>
-        <strong>128</strong>
+        <strong>{overview.length}</strong>
         <small>All submitted reports</small>
       </div>
 
       <div className="dashboard-stat">
         <span>Under review</span>
-        <strong>24</strong>
+        <strong>{underReview}</strong>
         <small>Awaiting verification</small>
       </div>
 
       <div className="dashboard-stat">
         <span>In progress</span>
-        <strong>36</strong>
+        <strong>{inProgress}</strong>
         <small>Maintenance underway</small>
       </div>
 
       <div className="dashboard-stat">
         <span>Resolved</span>
-        <strong>68</strong>
+        <strong>{resolved}</strong>
         <small>Completed reports</small>
       </div>
     </div>
@@ -221,32 +238,21 @@ function Home() {
         <h3>Infrastructure reports</h3>
       </div>
 
-      <div className="dashboard-report">
-        <span className="report-indicator"></span>
-        <div>
-          <strong>Streetlight malfunction</strong>
-          <small>Central Avenue · Streetlights</small>
-        </div>
-        <span className="report-status progress">In progress</span>
-      </div>
-
-      <div className="dashboard-report">
-        <span className="report-indicator"></span>
-        <div>
-          <strong>Road surface damage</strong>
-          <small>North Street · Roads</small>
-        </div>
-        <span className="report-status review">Under review</span>
-      </div>
-
-      <div className="dashboard-report">
-        <span className="report-indicator"></span>
-        <div>
-          <strong>Drainage blockage</strong>
-          <small>Park Road · Drainage</small>
-        </div>
-        <span className="report-status resolved">Resolved</span>
-      </div>
+      {overviewError ? <p role="status">Live reports are unavailable right now.</p> : overviewLoading ? <p className="home-empty-reports">Loading live reports…</p> : recentReports.length ? recentReports.map((report) => {
+        const statusClass = ['assigned', 'in_progress'].includes(report.status)
+          ? 'progress'
+          : ['pending', 'verified'].includes(report.status) ? 'review' : report.status
+        return (
+          <div className="dashboard-report" key={report.id}>
+            <span className="report-indicator"></span>
+            <div>
+              <strong>{report.title}</strong>
+              <small>{CATEGORY_LABELS[report.category] || report.category}</small>
+            </div>
+            <span className={`report-status ${statusClass}`}>{STATUS_LABELS[report.status] || report.status}</span>
+          </div>
+        )
+      }) : <p className="home-empty-reports">{overview.length === 0 ? 'No public reports yet.' : 'No recent reports.'}</p>}
     </div>
   </div>
 </section>
@@ -442,7 +448,9 @@ function App() {
         <Route path="/citizen-dashboard" element={<CitizenDashboard />} />
         <Route path="/report-issue" element={<ReportIssue />} />
         <Route path="/reports" element={<MyReports />} />
+        <Route path="/reports/:id" element={<ComplaintDetails />} />
         <Route path="/admin" element={<AdminDashboard />} />
+        <Route path="/maintenance" element={<WorkerDashboard />} />
       </Routes>
     </BrowserRouter>
   )

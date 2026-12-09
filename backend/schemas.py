@@ -2,7 +2,7 @@
 from datetime import datetime
 from typing import List, Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from constants import Role
 
@@ -19,6 +19,23 @@ class RegisterRequest(BaseModel):
     role: Role = Role.citizen
     signup_key: Optional[str] = Field(default=None, description="Required only for admin/worker accounts")
 
+    @field_validator("password")
+    @classmethod
+    def validate_password_strength(cls, value: str) -> str:
+        if len(value) < 12:
+            raise ValueError("Password must contain at least 12 characters.")
+        if len(value.encode("utf-8")) > 72:
+            raise ValueError("Password must be no more than 72 UTF-8 bytes.")
+        if not any(char.isupper() for char in value):
+            raise ValueError("Password must include an uppercase letter.")
+        if not any(char.islower() for char in value):
+            raise ValueError("Password must include a lowercase letter.")
+        if not any(char.isdigit() for char in value):
+            raise ValueError("Password must include a number.")
+        if not any(not char.isalnum() for char in value):
+            raise ValueError("Password must include a special character.")
+        return value
+
 
 class UserOut(ORMModel):
     id: int
@@ -26,6 +43,11 @@ class UserOut(ORMModel):
     email: str
     role: str
     created_at: datetime
+
+
+class ProfileUpdate(BaseModel):
+    full_name: Optional[str] = Field(default=None, min_length=2, max_length=100)
+    email: Optional[str] = Field(default=None, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$", max_length=150)
 
 
 class TokenResponse(BaseModel):
