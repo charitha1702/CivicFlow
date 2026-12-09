@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { apiRequest, clearSession, getErrorMessage, getUser, presentReport } from '../api'
-import '../../../admin.css'
+import '../admin.css'
 
 function WorkerDashboard() {
   const user = getUser()
