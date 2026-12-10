@@ -75,11 +75,14 @@ frontend/
 - Basic form validation.
 
 ### 3. Citizen Dashboard
-- Overview of submitted reports.
-- Total, in-progress and resolved report statistics.
-- Recent report display.
-- Quick navigation to reporting and tracking features.
-- Community map section.
+
+* Total, in-progress and resolved report statistics.
+* Recent complaint history.
+* Complaint search and tracking.
+* Notifications related to submitted reports.
+* Profile management.
+* Quick navigation to Report an Issue, My Reports and Community Map.
+* Refresh functionality to load updated complaint data..
 
 ### 4. Report an Issue
 Citizens can submit infrastructure complaints with:
@@ -101,6 +104,9 @@ Citizens can submit infrastructure complaints with:
 - Search by report information.
 - Filter reports by status.
 - Displays report category, location, date and reference ID.
+  Track complaint status and progress.
+ View complaint details and submission dates.
+Filter complaints according to their status.
 
 ### 6. Community Map
 - Interactive OpenStreetMap-based map.
@@ -213,7 +219,7 @@ http://localhost:5173/
 
 ## Current Development Status
 
-Citizen, admin, and maintenance pages use FastAPI for authentication and their workflows. Complaint details include status history and uploaded images; account profile, admin search/filters, assignment notes, and maintenance notes are connected. Local development uses SQLite; Compose uses PostgreSQL. Schema changes are managed with Alembic.
+Citizen, admin, and maintenance pages use FastAPI for authentication and their workflows. Complaint details include status history and uploaded images; account profile, admin search/filters, assignment notes, and maintenance notes are connected. Local development uses SQLite; Compose uses PostgreSQL. Schema changes are managed with Alembic.The Citizen Dashboard has been updated with improved report tracking,complaint statistics, recent reports, search, notifications and profile management.
 
 ### Security Considerations
 The current frontend validations are intended for user experience only. Backend validation and authorization are required for actual security.
@@ -242,6 +248,9 @@ Responsible for developing the Admin Dashboard module of CivicFlow, which helps 
 **Current Status:** Admin review and worker assignment use the backend APIs.
 
 ## Developer
+Frontend Development: Citizen Portal, Citizen Dashboard,
+complaint submission, report tracking, dashboard statistics,
+search, notifications, profile management and map integration.
 
 **Frontend Development:** Citizen Portal, UI/UX, React components, routing, report forms, dashboard, report tracking and map integration.
 
