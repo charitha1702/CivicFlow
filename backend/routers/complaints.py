@@ -54,6 +54,22 @@ def create_complaint(
     user: User = Depends(require_roles(Role.citizen)),
 ):
     """Citizen submits a complaint. Send as multipart/form-data (because of the image)."""
+        # Validate cleaned text fields
+    title = title.strip()
+    description = description.strip()
+
+    if len(title) < 3:
+        raise HTTPException(
+            status_code=400,
+            detail="Title must contain at least 3 characters."
+        )
+
+    if len(description) < 5:
+        raise HTTPException(
+            status_code=400,
+            detail="Description must contain at least 5 characters."
+        )
+
     filename = save_image(image) if image is not None and image.filename else None
 
     complaint = Complaint(
@@ -62,7 +78,7 @@ def create_complaint(
         category=category.value,
         latitude=latitude,
         longitude=longitude,
-        address=address,
+        address=address.strip() if address and address.strip() else None,
         image_filename=filename,
         status=ComplaintStatus.pending.value,
         citizen_id=user.id,

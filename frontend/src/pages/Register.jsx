@@ -139,7 +139,7 @@ function Register() {
               placeholder="Enter your full name"
               value={formData.full_name}
               onChange={handleChange}
-              maxLength={80}
+              maxLength={100}
               autoComplete="name"
               required
             />
